@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 
+/** View-transition promises reject when a transition is skipped (e.g. the viewport resizes); that is harmless. */
+const quiet = (t: unknown) => { const v = t as { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> } | undefined; v?.ready?.catch(() => {}); v?.finished?.catch(() => {}); v?.updateCallbackDone?.catch(() => {}); };
+
 export const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Adds `.in` to every `.reveal`, `.wipe` and `.stagger` element once it scrolls into view. */
@@ -96,6 +99,6 @@ export function useMagnetic<T extends HTMLElement>(strength = 0.25) {
 /** Runs a DOM update inside a View Transition when the browser supports it. */
 export function withViewTransition(update: () => void) {
   const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (d.startViewTransition && !prefersReduced()) d.startViewTransition(update);
+  if (d.startViewTransition && !prefersReduced()) quiet(d.startViewTransition(update));
   else update();
 }
