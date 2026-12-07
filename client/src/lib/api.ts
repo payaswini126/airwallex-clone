@@ -1,3 +1,4 @@
+import { syncFetch } from './wsync';
 const KEY = 'airflux.workspace';
 
 /** Each browser gets its own sandboxed demo workspace (no sign-up). */
@@ -17,7 +18,7 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await syncFetch(`/api${path}`, {
     method: init.method ?? (init.body ? 'POST' : 'GET'),
     headers: { 'content-type': 'application/json', 'x-workspace-id': workspaceId() },
     body: init.body ? JSON.stringify(init.body) : undefined,

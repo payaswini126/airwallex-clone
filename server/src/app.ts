@@ -1,7 +1,8 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z, ZodError } from 'zod';
-import { ensureWorkspace, resetWorkspace } from './db.js';
+import { ensureWorkspace, getDb, resetWorkspace } from './db.js';
+import { createSync, type SyncDb } from './wsync.js';
 import { HttpError } from './http.js';
 import { AIRFLUX_SPREAD, BANK_SPREAD, snapshot } from './rates.js';
 import * as svc from './service.js';
@@ -13,6 +14,15 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
+  // Keeps each visitor's workspace consistent across serverless instances (see wsync.ts).
+  app.use(createSync({
+    db: () => getDb() as unknown as SyncDb,
+    wsOf: (req) => String(req.header('x-workspace-id') ?? 'public-demo-workspace'),
+    tables: [
+      { name: 'workspaces', where: 'id = ?' },
+      ...['wallets', 'beneficiaries', 'quotes', 'transactions', 'cards'].map((name) => ({ name, where: 'workspace_id = ?' })),
+    ],
+  }).middleware);
   app.use(express.json({ limit: '50kb' }));
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'airflux-api', time: new Date().toISOString() }));
