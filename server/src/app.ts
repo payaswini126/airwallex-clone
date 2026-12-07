@@ -109,6 +109,6 @@ export function createApp() {
   return app;
 }
 
-/** Vercel entrypoint (vercel.json → services.server.entrypoint): the Express app is default-exported. */
+/** The Express app is default-exported; api/index.ts (the Vercel Function) imports it. */
 const app = createApp();
 export default app;

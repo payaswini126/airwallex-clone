@@ -35,7 +35,7 @@ Fintech + acid-lime + cinematic-dark style families (refero.design), mixed with 
 - **Client:** React 18, TypeScript, Vite 5, React Router 6, Lenis, Canvas 2D (no UI kit)
 - **Server:** Node, Express 4, better-sqlite3 (SQLite), Zod validation
 - **Tests:** Vitest + Supertest (7 API tests: seeding, quotes and conversion, insufficient funds, local vs SWIFT payouts, card limits and freezing, validation, reset)
-- **Deploy:** Vercel Services (Vite static client + Express function) using one `vercel.json`
+- **Deploy:** Vercel: static Vite client plus one Express Vercel Function (`api/index.ts`), configured in `vercel.json`
 
 ```
 client/   React + Vite app (landing page + /app dashboard)
@@ -57,9 +57,10 @@ npm test                      # API tests
 The SQLite file defaults to `/tmp/airflux.sqlite`. Set `AIRFLUX_DB` to change it, or use `:memory:`.
 
 ## Deploy on Vercel
-1. Import this repo in Vercel and keep the **root directory** as the repo root. `vercel.json` defines two services: `client` (Vite) and `server` (Express, `src/app.ts`).
-2. Leave Framework Preset on the default; services mode handles it. **No environment variables are required.**
-3. Deploy. `/api/*` goes to Express, and everything else goes to the React app.
+1. Import `payaswini126/airwallex-clone` in Vercel and name the project **airwallex-clone**.
+2. **Framework Preset:** Other (or whatever Vercel shows; `vercel.json` sets `"framework": null`). **Root Directory:** `./` (leave it empty; do not pick `client` or `server`). Leave the build, output and install overrides off.
+3. **Environment variables:** none are required.
+4. Deploy. `vercel.json` installs with `npm ci --prefix server && npm ci --prefix client`, builds only the client (`npm run build`) and serves `client/dist`. The Express app runs as one Vercel Function, `api/index.ts`, which imports `server/src/app.ts`. `/api/*` is rewritten to that function (Express still sees the `/api/...` path), and every other path falls back to `index.html`.
 
 Data lives in SQLite under `/tmp`, so it is per-instance and short-lived, which suits a sandbox demo. Every new instance reseeds itself automatically.
 

@@ -2,6 +2,7 @@
   "name": "airwallex-clone",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Airflux: an educational clone of Airwallex's global business account (multi-currency wallets, mid-market FX, local payouts, virtual cards)",
   "scripts": {
     "install:all": "npm ci --prefix server && npm ci --prefix client",
@@ -11,5 +12,8 @@
     "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client",
     "build": "npm run build --prefix client"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  }
 }
